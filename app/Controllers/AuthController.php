@@ -9,13 +9,22 @@ class AuthController {
 
     public function login() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            // Récupérer les données du formulaire
-            $email = $_POST['email'] ?? '';
-            $password = $_POST['password'] ?? '';
-            
-            // Validation basique
-            if (empty($email) || empty($password)) {
-                $_SESSION['error'] = "Email et mot de passe requis";
+            require_once '../utils/validation.php';
+
+            // Récupération et nettoyage des données
+            $email = sanitizeString($_POST['email'] ?? '');
+            $password = sanitizeString($_POST['password'] ?? '');
+
+            // Validation des champs
+            $errors = [];
+
+            if ($error = validateRequired($email, 'email')) $errors[] = $error;
+            if ($error = validateEmail($email)) $errors[] = $error;
+            if ($error = validateRequired($password, 'mot de passe')) $errors[] = $error;
+            if ($error = validateLength($password, 6, 255, 'mot de passe')) $errors[] = $error;
+
+            if (!empty($errors)) {
+                $_SESSION['error'] = implode(' ', $errors);
                 header('Location: /techflow-mvc/public/?url=login');
                 exit;
             }

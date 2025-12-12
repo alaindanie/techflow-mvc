@@ -16,7 +16,7 @@ ob_start();
             <form method="POST">
                 <div class="form-group">
                     <label for="title">Titre du problème</label>
-                    <input type="text" id="title" name="title" placeholder="Ex: Poubelles débordantes" required>
+                    <input type="text" id="title" name="title" placeholder="Ex: Poubelles débordantes">
                 </div>
 
                 <div class="form-group">
@@ -33,7 +33,7 @@ ob_start();
 
                 <div class="form-group">
                     <label for="location">Localisation exacte</label>
-                    <input type="text" id="location" name="location" placeholder="Ex: Rue de la Paix, devant le numéro 15" required>
+                    <input type="text" id="location" name="location" placeholder="Ex: Rue de la Paix, devant le numéro 15">
                 </div>
 
                 <div class="form-group">
@@ -43,7 +43,7 @@ ob_start();
 
                 <div class="form-group">
                     <label for="urgency">Niveau d'urgence</label>
-                    <select id="urgency" name="urgency" required>
+                    <select id="urgency" name="urgency">
                         <option value="faible">Faible (gêne mineure)</option>
                         <option value="moyen" selected>Moyen (gêne importante)</option>
                         <option value="élevé">Élevé (danger immédiat)</option>

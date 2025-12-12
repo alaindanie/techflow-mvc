@@ -1,43 +1,72 @@
 <?php
-require_once __DIR__ . '/../app/config/database.php';
 header('Content-Type: application/json; charset=utf-8');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
     echo json_encode(['success' => false, 'error' => 'Méthode non autorisée']);
     exit;
 }
 
-$name = trim($_POST['name'] ?? '');
+$nom = trim($_POST['nom'] ?? '');
+$prenom = trim($_POST['prenom'] ?? '');
 $email = trim($_POST['email'] ?? '');
-$phone = trim($_POST['phone'] ?? '');
-$role = trim($_POST['role'] ?? 'participant');
+$metier = trim($_POST['metier'] ?? '');
 
-if ($name === '' || $email === '') {
-    echo json_encode(['success' => false, 'error' => 'Nom et email requis']);
+$errors = [];
+
+if (empty($nom)) {
+    $errors[] = "Le champ « Nom » est obligatoire.";
+}
+if (empty($prenom)) {
+    $errors[] = "Le champ « Prénom » est obligatoire.";
+}
+if (empty($email)) {
+    $errors[] = "Le champ « Email » est obligatoire.";
+} elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    $errors[] = "L'email n'est pas valide.";
+}
+if (empty($metier)) {
+    $errors[] = "Le champ « Métier » est obligatoire.";
+}
+
+if (!empty($errors)) {
+    echo json_encode(['success' => false, 'error' => implode(' ', $errors)]);
     exit;
 }
 
+// Données valides → insertion
 try {
-    $pdo = DatabaseConfig::getConnection();
+    require_once __DIR__ . '/../app/config/database.php';
+    $pdo = new PDO(
+        'mysql:host=' . DatabaseConfig::$host . ';dbname=' . DatabaseConfig::$dbname,
+        DatabaseConfig::$username,
+        DatabaseConfig::$password,
+        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+    );
 
-    // Check if email exists
-    $stmt = $pdo->prepare('SELECT id FROM users WHERE email = :email');
-    $stmt->execute([':email' => $email]);
-    $existing = $stmt->fetch(PDO::FETCH_ASSOC);
-    if ($existing) {
-        echo json_encode(['success' => false, 'error' => 'Email déjà utilisé']);
-        exit;
+    $name = trim(($prenom ? $prenom . ' ' : '') . $nom);
+    $tel = trim($_POST['tel'] ?? '');
+    $date_inscription = !empty($_POST['date']) ? $_POST['date'] : null;
+    $statut = $_POST['statut'] ?? 'actif';
+    $event_id = $_POST['event_id'] ?? null;
+
+    $pdo->prepare("
+        INSERT INTO participants (name, email, metier, tel, date_inscription, statut, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, NOW())
+    ")->execute([$name, $email, $metier, $tel, $date_inscription, $statut]);
+
+    $participant_id = $pdo->lastInsertId();
+
+    if ($event_id && is_numeric($event_id)) {
+        $pdo->prepare("
+            INSERT INTO participant_events (participant_id, event_id, registered_at)
+            VALUES (?, ?, NOW())
+        ")->execute([$participant_id, (int)$event_id]);
     }
 
-    // Create user. Password set to random string (participant accounts can be managed later)
-    $random = bin2hex(random_bytes(6));
-    $hash = password_hash($random, PASSWORD_DEFAULT);
-    $ins = $pdo->prepare('INSERT INTO users (name, email, password, phone, role, created_at) VALUES (:name, :email, :password, :phone, :role, NOW())');
-    $ins->execute([':name' => $name, ':email' => $email, ':password' => $hash, ':phone' => $phone, ':role' => $role]);
-    $id = $pdo->lastInsertId();
+    echo json_encode(['success' => true, 'message' => 'Participant ajouté avec succès !']);
 
-    echo json_encode(['success' => true, 'id' => (int)$id]);
 } catch (Exception $e) {
-    http_response_code(500);
-    echo json_encode(['success' => false, 'error' => 'Erreur DB: ' . $e->getMessage()]);
+    error_log("Erreur ajout participant : " . $e->getMessage());
+    echo json_encode(['success' => false, 'error' => 'Impossible d\'enregistrer le participant.']);
 }
