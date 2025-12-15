@@ -312,7 +312,7 @@ $participantCount = count($participants);
         clearFormError(form);
         clearFormError(form);
         clearFieldErrors(form);
-        const res = await fetch('edit_participant.php', {
+        const res = await fetch('?url=participants/edit', {
           method: 'POST',
           headers: {'Content-Type':'application/json'},
           body: JSON.stringify({id, name, email, tel, metier, date_inscription, statut})
@@ -381,11 +381,8 @@ $participantCount = count($participants);
 
     async function performDeleteParticipant(id, force){
       try{
-        const res = await fetch('delete_participant.php', {
+        const res = await fetch('?url=participants/delete', {
           method: 'POST',
-          headers: {'Content-Type':'application/json'},
-          body: JSON.stringify({id: id, force: force})
-        });
         if(!res.ok){
           const txt = await res.text();
           alert('Erreur serveur: ' + res.status + ' ' + txt);

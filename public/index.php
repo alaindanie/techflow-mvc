@@ -1,13 +1,16 @@
 <?php
 session_start();
 
-// Inclure les contrôleurs
-require_once __DIR__ . '/../app/Controllers/HomeController.php';
-require_once __DIR__ . '/../app/Controllers/AuthController.php';
-require_once __DIR__ . '/../app/Controllers/ProblemController.php';
-require_once __DIR__ . '/../app/Controllers/DashboardController.php';
-require_once __DIR__ . '/../app/Controllers/AdminController.php';
-require_once __DIR__ . '/../app/Controllers/InterventionController.php'; // ← AJOUTÉ ICI
+// Inclure les contrôleurs (adapted to current folder layout)
+// shared Model
+require_once __DIR__ . '/../app/Models/Model.php';
+
+require_once __DIR__ . '/../app/Controllers/front/HomeController.php';
+require_once __DIR__ . '/../app/Controllers/front/AuthController.php';
+require_once __DIR__ . '/../app/Controllers/front/ProblemController.php';
+require_once __DIR__ . '/../app/Controllers/back/DashboardController.php';
+require_once __DIR__ . '/../app/Controllers/back/AdminController.php';
+// interventions controller removed during cleanup
 
 // Récupérer l'URL
 $url = $_GET['url'] ?? 'home';
@@ -17,7 +20,8 @@ switch($url) {
     // --- PAGES PUBLIQUES ---
     case '':
     case 'home':
-        $controller = new HomeController();
+        // Use namespaced front HomeController if available
+        $controller = new \App\Controllers\Front\HomeController();
         $controller->index();
         break;
         
@@ -27,7 +31,7 @@ switch($url) {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $controller->login();
         } else {
-            require_once '../app/views/auth/login.php';
+            require_once __DIR__ . '/../app/views/front/auth/login.php';
         }
         break;
         
@@ -37,7 +41,7 @@ switch($url) {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $controller->register();
         } else {
-            require_once '../app/views/auth/register.php';
+            require_once __DIR__ . '/../app/views/front/auth/register.php';
         }
         break;
         
@@ -74,6 +78,14 @@ switch($url) {
         $controller->problems();
         break;
         
+    case 'admin/problems/update':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            require_once __DIR__ . '/../app/controllers/admin/ProblemAdminController.php';
+            $controller = new \App\Controllers\Admin\ProblemAdminController();
+            $controller->update();
+        }
+        break;
+        
     case 'admin/statistics':
         $controller = new AdminController();
         $controller->statistics();
@@ -103,20 +115,82 @@ switch($url) {
         }
         break;
 
-    case 'interventions':
-        $controller = new InterventionController();
+    // --- EVENTS ---
+    case 'events':
+        require_once __DIR__ . '/../app/controllers/front/EventController.php';
+        $controller = new \App\Controllers\Front\EventController();
         $controller->index();
         break;
 
-    case 'interventions/create':
+    case 'events/form':
+        require_once __DIR__ . '/../app/controllers/front/EventController.php';
+        $controller = new \App\Controllers\Front\EventController();
+        $controller->create();
+        break;
+
+    case 'events/create':
+        require_once __DIR__ . '/../app/controllers/front/EventController.php';
+        $controller = new \App\Controllers\Front\EventController();
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            require_once __DIR__ . '/../app/Controllers/InterventionController.php';
-            $controller = new InterventionController();
-            $controller->create();
+            $controller->store();
         } else {
-            require_once __DIR__ . '/../app/views/interventions_create.php';
+            // Show the event creation form
+            require_once __DIR__ . '/../app/views/front/Events/form.php';
         }
         break;
+
+    case 'events/edit':
+        require_once __DIR__ . '/../app/controllers/front/EventController.php';
+        $controller = new \App\Controllers\Front\EventController();
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $controller->update();
+        } else {
+            $controller->edit();
+        }
+        break;
+
+    case 'events/delete':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            require_once __DIR__ . '/../app/controllers/front/EventController.php';
+            $controller = new \App\Controllers\Front\EventController();
+            $controller->destroy();
+        }
+        break;
+
+    // --- PARTICIPANTS ---
+    case 'participants':
+        // show full participants list page (loads CSS/layout)
+        require_once __DIR__ . '/../app/views/front/participants/list.php';
+        break;
+
+    case 'participants/create':
+        // participant create form (full page with styles)
+        require_once __DIR__ . '/../app/controllers/front/ParticipantController.php';
+        $controller = new \App\Controllers\Front\ParticipantController();
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $controller->store();
+        } else {
+            require_once __DIR__ . '/../app/views/front/participants/form.php';
+        }
+        break;
+
+    case 'participants/edit':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            require_once __DIR__ . '/../app/controllers/front/ParticipantController.php';
+            $controller = new \App\Controllers\Front\ParticipantController();
+            $controller->update();
+        }
+        break;
+
+    case 'participants/delete':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            require_once __DIR__ . '/../app/controllers/front/ParticipantController.php';
+            $controller = new \App\Controllers\Front\ParticipantController();
+            $controller->destroy();
+        }
+        break;
+
+    // interventions routes removed (module pruned)
         
     // --- ERREURS ---
     case '403':
