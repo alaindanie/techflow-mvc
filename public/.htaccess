@@ -1,10 +1,12 @@
+# Enable URL rewriting. Adjust `RewriteBase` if your app is mounted elsewhere.
+Options -MultiViews
 RewriteEngine On
+RewriteBase /techflow-mvc/public/
 
-# Autoriser les fichiers statiques
-RewriteCond %{REQUEST_URI} \.(css|js|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ [NC]
-RewriteRule . - [L]
+# Allow requests for existing static assets to pass through
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
 
-# Routing MVC
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteRule ^(.*)$ index.php?url=$1 [QSA,L]
+# MVC routing: rewrite everything else to index.php and pass the path as `url`
+RewriteRule ^(.*)$ index.php?url=$1 [L,QSA]

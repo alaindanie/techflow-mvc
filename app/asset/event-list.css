@@ -1,0 +1,37 @@
+body{font-family:Inter,system-ui,Arial,sans-serif;margin:0;padding:28px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff}
+.container{max-width:1200px;margin:0 auto}
+.card{background:#0f172a;color:#e2e8f0;padding:26px;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,0.3)}
+
+/* Table as cards with gaps */
+.table-wrapper{margin-top:12px;overflow:auto}
+.table{width:100%;border-collapse:separate;border-spacing:0 12px;table-layout:fixed}
+.table thead th{background:rgba(30,41,59,0.6);color:#cbd5e1;padding:14px 12px;text-align:left;font-weight:700}
+.table tbody tr{ }
+.table tbody td{background:#1e293b;padding:14px;border:0;color:#1d69b5;vertical-align:middle;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,0.2)}
+.table tbody tr td:first-child{font-weight:700}
+.table thead{display:table-header-group}
+
+/* Actions styling */
+.actions{display:flex;gap:8px;justify-content:flex-end}
+.actions a{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;text-decoration:none;font-weight:600;font-size:0.92rem}
+.btn-edit{background:linear-gradient(90deg,#38bdf8,#60a5fa);color:#020617}
+.btn-delete{background:linear-gradient(90deg,#f87171,#fca5a5);color:#991b1b}
+.btn-view{background:rgba(71,85,105,0.2);color:#cbd5e1;border:1px solid rgba(71,85,105,0.4);padding:7px 10px;border-radius:8px}
+
+.muted{color:#94a3b8}
+
+/* PDF download button */
+.btn-pdf{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(90deg,#ef4444,#f96516);color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 8px 28px rgba(249,115,22,0.14);border:1px solid rgba(0,0,0,0.08);font-weight:700;font-size:0.95rem}
+.btn-pdf:hover{transform:translateY(-2px);box-shadow:0 14px 40px rgba(0,0,0,0.2)}
+.btn-pdf svg{width:18px;height:18px;flex:0 0 18px;fill:#fff;filter:drop-shadow(0 1px 0 rgba(0,0,0,0.15))}
+.btn-pdf span{line-height:1}
+.btn-pdf:active{transform:translateY(0)}
+
+/* Responsive: stack rows on small screens */
+@media (max-width:800px){
+  .table thead{display:none}
+  .table{border-spacing:0 10px}
+  .table tbody td{display:block;padding:12px}
+  .table tbody td.actions{display:flex;justify-content:flex-end;gap:8px}
+  .card{padding:18px}
+}

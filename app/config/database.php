@@ -1,6 +1,7 @@
 <?php
 class DatabaseConfig {
     public static $host = 'localhost';
+    // Database name. Restored to 'techflow' (contains application tables).
     public static $dbname = 'techflow';
     public static $username = 'root';
     public static $password = '';
@@ -15,7 +16,11 @@ class DatabaseConfig {
             $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             return $conn;
         } catch(PDOException $e) {
-            die("Erreur de connexion: " . $e->getMessage());
+            // Log error to storage/db_errors.log and rethrow so callers can handle it
+            $logPath = __DIR__ . '/../../storage/db_errors.log';
+            $msg = '[' . date('Y-m-d H:i:s') . '] Erreur de connexion: ' . $e->getMessage() . PHP_EOL;
+            @file_put_contents($logPath, $msg, FILE_APPEND | LOCK_EX);
+            throw $e;
         }
     }
 }
